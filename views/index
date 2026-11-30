@@ -1,0 +1,67 @@
+<section class="hero">
+    <h1>Forgez vos héros</h1>
+    <p>Créez vos personnages de jeu de rôle, gardez vos favoris sous la main et feuilletez classes, objets et sorts.</p>
+    <div class="hero-actions">
+        <a class="btn" href="/personnages/nouveau">Créer un personnage</a>
+        <a class="btn btn-secondaire" href="/personnages">Mes personnages</a>
+    </div>
+</section>
+
+<section class="latest" id="mes-personnages">
+    <h2>Mes personnages</h2>
+    <div class="cards">
+        {{#each personnages}}
+            {{> personnageCard }}
+        {{else}}
+            <p class="vide">Aucun personnage pour le moment. Créez le premier !</p>
+        {{/each}}
+    </div>
+    <p class="voir-tous"><a href="/personnages">Voir tous mes personnages</a></p>
+</section>
+
+<section class="biblio" id="bibliotheque">
+    <h2>Bibliothèque</h2>
+    <nav class="tabs" aria-label="Bibliothèque">
+        {{#each onglets}}
+            <a class="tab{{#if actif}} actif{{/if}}" href="/?onglet={{id}}#bibliotheque" {{#if actif}}aria-current="page"{{/if}}>{{label}}</a>
+        {{/each}}
+    </nav>
+
+    <ul class="liste">
+        {{#if afficherClasses}}
+            {{#each classes}}
+                <li class="entree">
+                    <h3>{{nom}}</h3>
+                    {{#if sousClasse}}<p class="tag">{{sousClasse}}</p>{{/if}}
+                    <p>{{description}}</p>
+                </li>
+            {{else}}
+                <li class="vide">Aucune classe enregistrée.</li>
+            {{/each}}
+        {{/if}}
+
+        {{#if afficherObjets}}
+            {{#each objets}}
+                <li class="entree">
+                    <h3>{{nom}}</h3>
+                    {{#if type}}<p class="tag">{{type}}</p>{{/if}}
+                    <p>{{description}}</p>
+                </li>
+            {{else}}
+                <li class="vide">Aucun objet enregistré.</li>
+            {{/each}}
+        {{/if}}
+
+        {{#if afficherSorts}}
+            {{#each sorts}}
+                <li class="entree">
+                    <h3>{{nom}}</h3>
+                    <p class="tag">{{#if niveau}}Niveau {{niveau}}{{else}}Tour de magie{{/if}}{{#if classe}}, {{classe}}{{/if}}</p>
+                    <p>{{description}}</p>
+                </li>
+            {{else}}
+                <li class="vide">Aucun sort enregistré.</li>
+            {{/each}}
+        {{/if}}
+    </ul>
+</section>

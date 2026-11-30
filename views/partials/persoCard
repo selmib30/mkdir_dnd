@@ -1,0 +1,23 @@
+<article class="card{{#if favori}} card-favori{{/if}}">
+    <div class="card-entete">
+        <div>
+            <h3>{{prenom}} {{nom}}</h3>
+            <p class="card-sous-titre">{{race}}, {{classe}}</p>
+        </div>
+        <form method="POST" action="/personnages/{{id}}/favori">
+            <input type="hidden" name="retour" value="{{retour}}" />
+            <button
+                type="submit"
+                class="etoile{{#if favori}} active{{/if}}"
+                aria-pressed="{{#if favori}}true{{else}}false{{/if}}"
+                aria-label="{{#if favori}}Retirer {{prenom}} des favoris{{else}}Ajouter {{prenom}} aux favoris{{/if}}"
+                title="{{#if favori}}Retirer des favoris{{else}}Ajouter aux favoris{{/if}}"
+            >{{#if favori}}★{{else}}☆{{/if}}</button>
+        </form>
+    </div>
+    <dl class="stats">
+        <div><dt>Niveau</dt><dd>{{niveau}}</dd></div>
+        <div><dt>PV</dt><dd>{{pv}}</dd></div>
+        <div><dt>CA</dt><dd>{{ca}}</dd></div>
+    </dl>
+</article>

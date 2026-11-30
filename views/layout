@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{{#if title}}{{title}} – {{/if}}Forge de héros</title>
+        <link rel="stylesheet" href="/css/global.css" />
+        <link rel="stylesheet" href="/css/home.css" />
+    </head>
+    <body>
+        <header class="site-header">
+            <a class="marque" href="/">Forge de héros</a>
+            <nav aria-label="Navigation principale">
+                <a href="/">Accueil</a>
+                <a href="/personnages">Mes personnages</a>
+                <a href="/personnages/nouveau">Créer un personnage</a>
+            </nav>
+        </header>
+        <main>
+            {{{ body }}}
+        </main>
+        <footer class="site-footer">
+            <p>Projet R1.02 – Développement web</p>
+        </footer>
+    </body>
+</html>
