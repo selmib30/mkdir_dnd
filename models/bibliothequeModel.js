@@ -1,5 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import { db, classe, objet, sort } from "../db/index.js";
+import { db, classe, objet, sort } from "../src/db/index.js";
 
 export function getClasses() {
     return db.select().from(classe).orderBy(asc(classe.nom));

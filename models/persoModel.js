@@ -1,5 +1,5 @@
 import { asc, desc, eq } from "drizzle-orm";
-import { db, personnage, classe } from "../db/index.js";
+import { db, personnage, classe } from "../src/db/index.js";
 
 // Tous les personnages avec le nom de leur classe, favoris en premier.
 export async function getAll({ limit } = {}) {

@@ -1,46 +1,42 @@
+import express from "express";
 import 'dotenv/config';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import express from 'express';
-import { runSeed } from './db/seed.js';
-import homeRoutes from './routes/home.routes.js';
+import hbs from "hbs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import homeRoutes from "./routes/homeRoutes.js";
+import persoRoutes from "./routes/persoRoutes.js";
+
+// En ES Modules, __dirname n'existe pas : on le recrée.
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, '../views'));
+// Handlebars : moteur de templates, dossier des vues et des partials
+app.set("view engine", "hbs");
+app.set("views", path.join(__dirname, "views"));
+hbs.registerPartials(path.join(__dirname, "views", "partials"));
 
+// Lecture des formulaires (req.body) et fichiers statiques (css)
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
-app.use(express.static(path.join(__dirname, '../public')));
+app.use(express.static(path.join(__dirname, "public")));
 
-app.use('/', homeRoutes);
+// Routes
+app.use("/", homeRoutes);
+app.use("/personnages", persoRoutes);
 
-// 404
+// 404 : aucune route ne correspond
 app.use((req, res) => {
-  res.status(404).send('404 - Page introuvable');
+    res.status(404).render("erreur", { code: 404, message: "Page introuvable." });
 });
 
-// 500
-app.use((err, req, res, next) => {
-  console.error('Erreur serveur :', err);
-  res.status(500).send('500 - Erreur interne du serveur');
+// 500 : erreur remontée par un controller via next(error)
+app.use((error, req, res, next) => {
+    console.error(error);
+    res.status(500).render("erreur", { code: 500, message: "Une erreur est survenue sur le serveur." });
 });
 
-async function start() {
-  try {
-    await runSeed();
-    app.listen(PORT, () => {
-      console.log(`Serveur démarré sur http://localhost:${PORT}`);
-    });
-  } catch (error) {
-    console.error('Erreur au démarrage :', error);
-    process.exit(1);
-  }
-}
-
-start();
+app.listen(PORT, () => {
+    console.log(`Serveur lancé sur http://localhost:${PORT}`);
+});

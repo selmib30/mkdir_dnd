@@ -12,7 +12,7 @@ export async function list(req, res, next) {
     try {
         const personnages = (await persoModel.getAll())
             .map((p) => ({ ...p, retour: req.originalUrl }));
-        res.render("personnages/index", { title: "Mes personnages", personnages });
+        res.render("persos/index", { title: "Mes personnages", personnages });
     } catch (error) {
         next(error);
     }
@@ -20,7 +20,7 @@ export async function list(req, res, next) {
 
 // Page provisoire : le vrai formulaire de création sera écrit par un autre membre.
 export function createForm(req, res) {
-    res.render("personnages/nouveau", { title: "Créer un personnage" });
+    res.render("persos/nouveau", { title: "Créer un personnage" });
 }
 
 export async function toggleFavori(req, res, next) {
