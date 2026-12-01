@@ -1,7 +1,11 @@
 <article class="card{{#if favori}} card-favori{{/if}}">
     <div class="card-entete">
         <div>
-            <h3>{{prenom}} {{nom}}</h3>
+            <h3>
+                <a href="/personnages/{{id}}">
+                    {{prenom}} {{nom}}
+                </a>
+            </h3>
             <p class="card-sous-titre">{{race}}, {{classe}}</p>
         </div>
         <form method="POST" action="/personnages/{{id}}/favori">
