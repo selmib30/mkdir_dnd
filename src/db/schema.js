@@ -49,6 +49,22 @@ export const personnageSorts = sqliteTable('personnage_sorts', {
   pk: primaryKey({ columns: [table.personnageId, table.sortId] }),
 }));
 
+// Table Objet
+export const objets = sqliteTable('objets', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  nom: text('nom').notNull(),
+  type: text('type').notNull().default('divers'),
+  description: text('description'),
+});
+
+// Table de jonction Personnage-Objet
+export const personnageObjets = sqliteTable('personnage_objets', {
+  personnageId: integer('personnage_id').notNull().references(() => personnages.id),
+  objetId: integer('objet_id').notNull().references(() => objets.id),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.personnageId, table.objetId] }),
+}));
+
 // Relations
 export const utilisateurRelations = relations(utilisateurs, ({ many }) => ({
   personnages: many(personnages),

@@ -41,6 +41,17 @@ sqlite.exec(`
     sort_id INTEGER NOT NULL REFERENCES sorts(id),
     PRIMARY KEY (personnage_id, sort_id)
   );
+  CREATE TABLE IF NOT EXISTS objets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    type TEXT NOT NULL DEFAULT 'divers',
+    description TEXT
+  );
+  CREATE TABLE IF NOT EXISTS personnage_objets (
+    personnage_id INTEGER NOT NULL REFERENCES personnages(id),
+    objet_id INTEGER NOT NULL REFERENCES objets(id),
+    PRIMARY KEY (personnage_id, objet_id)
+  );
 `);
 
 if (!sqlite.pragma('table_info(personnages)').some((column) => column.name === 'fiche')) {
