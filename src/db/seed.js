@@ -1,85 +1,91 @@
-import { eq } from "drizzle-orm";
-import {
-    db, utilisateur, classe, objet, sort,
-    personnage, personnageObjet, personnageSort,
-} from "./index.js";
+import { db } from './index.js';
+import { utilisateurs, classes, personnages, sorts, personnageSorts, objets, personnageObjets } from './schema.js';
+// Fonction synchrone (better-sqlite3) : pas de "async", sinon une erreur ne serait pas interceptée.
+export function seed() {
+  // Garde : si les classes existent déjà, on ne fait rien (pas de doublons, pas de crash).
+  if (db.select().from(classes).all().length > 0) return;
 
-// Le seed ne s'applique qu'une fois : il ne touche pas aux données existantes.
-const [dejaLa] = await db.select().from(utilisateur).where(eq(utilisateur.pseudo, "demo"));
-if (dejaLa) {
-    console.log("Seed déjà appliqué (utilisateur « demo » présent). Rien à faire.");
-    process.exit(0);
+  console.log('🌱 Seeding database...');
+
+  const [user] = db.insert(utilisateurs).values({
+    nom: 'Player One',
+    email: 'player@dnd.com',
+    motDePasse: 'password123',
+  }).returning().all();
+
+  const [guerrier, magicien, voleur, clerc, rodeur] = db.insert(classes).values([
+    { nom: 'Guerrier', sousClasse: 'Champion', description: 'Maître du combat et des armes' },
+    { nom: 'Magicien', sousClasse: 'Évocation', description: 'Lanceur de sorts puissants' },
+    { nom: 'Voleur', sousClasse: 'Assassin', description: 'Rapide et furtif' },
+    { nom: 'Clerc', sousClasse: 'Domaine de la vie', description: 'Serviteur divin qui soigne et protège' },
+    { nom: 'Rôdeur', sousClasse: 'Chasseur', description: "Pisteur et archer à l'aise en pleine nature" },
+  ]).returning().all();
+
+  const [coupEpee, bouleFeu, traitEclair, poignard, invisibilite,
+         soins, benediction, marque, projectile, sommeil] = db.insert(sorts).values([
+    { nom: "Coup d'épée", niveau: 1, classeId: guerrier.id, description: 'Attaque avec votre épée favorite' },
+    { nom: 'Boule de Feu', niveau: 2, classeId: magicien.id, description: 'Lance une boule de feu destructrice' },
+    { nom: "Trait d'Éclair", niveau: 1, classeId: magicien.id, description: 'Attaque magique rapide' },
+    { nom: 'Coup de Poignard', niveau: 1, classeId: voleur.id, description: 'Frappe précise et mortelle' },
+    { nom: 'Invisibilité', niveau: 2, classeId: voleur.id, description: 'Devient invisible brièvement' },
+    { nom: 'Soins', niveau: 1, classeId: clerc.id, description: 'Rend des points de vie à une créature touchée' },
+    { nom: 'Bénédiction', niveau: 1, classeId: clerc.id, description: "Bonus aux jets d'attaque et de sauvegarde des alliés" },
+    { nom: 'Marque du chasseur', niveau: 1, classeId: rodeur.id, description: 'Désigne une proie et inflige des dégâts supplémentaires' },
+    { nom: 'Projectile magique', niveau: 1, classeId: magicien.id, description: 'Trois fléchettes de force qui touchent automatiquement' },
+    { nom: 'Sommeil', niveau: 1, classeId: magicien.id, description: 'Endort des créatures dont le total de PV est faible' },
+  ]).returning().all();
+
+    // Objets (10)
+  const [epee, arc, dague, baton, cotte, cuir, bouclier, potion, focalisation, sac] = db.insert(objets).values([
+    { nom: 'Épée longue', type: 'arme', description: 'Arme de corps à corps polyvalente' },
+    { nom: 'Arc court', type: 'arme', description: 'Arme à distance légère' },
+    { nom: 'Dague', type: 'arme', description: 'Petite lame, légère et lançable' },
+    { nom: 'Bâton', type: 'arme', description: 'Bâton de bois à deux mains' },
+    { nom: 'Cotte de mailles', type: 'armure', description: 'Armure lourde (CA 16)' },
+    { nom: 'Armure de cuir', type: 'armure', description: 'Armure légère (CA 11 + Dex)' },
+    { nom: 'Bouclier', type: 'armure', description: 'Bonus de +2 à la CA' },
+    { nom: 'Potion de soins', type: 'consommable', description: 'Rend 2d4+2 points de vie' },
+    { nom: 'Focalisation arcanique', type: 'outil', description: 'Cristal pour lancer des sorts' },
+    { nom: "Sac d'aventurier", type: 'outil', description: 'Corde, torche, rations et gourde' },
+  ]).returning().all();
+
+  const [aragorn, elara, aldric, kaelen, mira] = db.insert(personnages).values([
+    { nom: 'Aragorn', prenom: 'Le Ranger', niveau: 1, pv: 12, ca: 16, favori: 1, race: 'Humain', classeId: guerrier.id, utilisateurId: user.id },
+    { nom: 'Elara', prenom: 'Vent-Sylvestre', niveau: 1, pv: 7, ca: 12, favori: 1, race: 'Elfe', classeId: magicien.id, utilisateurId: user.id },
+    { nom: 'Aldric', prenom: 'Lumière', niveau: 1, pv: 10, ca: 16, favori: 0, race: 'Humain', classeId: clerc.id, utilisateurId: user.id },
+    { nom: 'Kaelen', prenom: 'Ombre-Vive', niveau: 1, pv: 11, ca: 14, favori: 0, race: 'Demi-elfe', classeId: rodeur.id, utilisateurId: user.id },
+    { nom: 'Mira', prenom: 'Doigts-Agiles', niveau: 1, pv: 8, ca: 14, favori: 0, race: 'Halfelin', classeId: voleur.id, utilisateurId: user.id },
+  ]).returning().all();
+
+  db.insert(personnageSorts).values([
+    { personnageId: aragorn.id, sortId: coupEpee.id },
+    { personnageId: elara.id, sortId: bouleFeu.id },
+    { personnageId: elara.id, sortId: traitEclair.id },
+    { personnageId: elara.id, sortId: projectile.id },
+    { personnageId: elara.id, sortId: sommeil.id },
+    { personnageId: aldric.id, sortId: soins.id },
+    { personnageId: aldric.id, sortId: benediction.id },
+    { personnageId: kaelen.id, sortId: marque.id },
+    { personnageId: mira.id, sortId: poignard.id },
+    { personnageId: mira.id, sortId: invisibilite.id },
+  ]).run();
+
+  db.insert(personnageObjets).values([
+    { personnageId: aragorn.id, objetId: epee.id },
+    { personnageId: aragorn.id, objetId: cotte.id },
+    { personnageId: aragorn.id, objetId: bouclier.id },
+    { personnageId: elara.id, objetId: baton.id },
+    { personnageId: elara.id, objetId: focalisation.id },
+    { personnageId: elara.id, objetId: potion.id },
+    { personnageId: aldric.id, objetId: cotte.id },
+    { personnageId: aldric.id, objetId: bouclier.id },
+    { personnageId: aldric.id, objetId: potion.id },
+    { personnageId: kaelen.id, objetId: arc.id },
+    { personnageId: kaelen.id, objetId: cuir.id },
+    { personnageId: mira.id, objetId: dague.id },
+    { personnageId: mira.id, objetId: cuir.id },
+    { personnageId: mira.id, objetId: sac.id },
+]).run();
+  
+  console.log('✅ Database seeded successfully!');
 }
-
-// Utilisateur de démo (le vrai système de compte viendra plus tard)
-const [demo] = await db.insert(utilisateur).values({
-    pseudo: "demo",
-    email: "demo@example.com",
-    motDePasse: "mot-de-passe-de-demo",
-}).returning();
-
-// Classes (nom unique : on ignore celles qui existent déjà)
-await db.insert(classe).values([
-    { nom: "Guerrier", sousClasse: "Champion", description: "Combattant aguerri, maître des armes et des armures." },
-    { nom: "Magicien", sousClasse: "École d’évocation", description: "Érudit qui puise sa puissance dans l’étude des grimoires." },
-    { nom: "Clerc", sousClasse: "Domaine de la vie", description: "Serviteur d’une divinité, capable de soigner et de protéger." },
-    { nom: "Rôdeur", sousClasse: "Chasseur", description: "Pisteur et archer qui connaît les terres sauvages." },
-    { nom: "Roublard", sousClasse: "Voleur", description: "Expert de la discrétion, de la ruse et des coups précis." },
-    { nom: "Barde", sousClasse: "Collège du savoir", description: "Artiste dont la musique et les récits ont un pouvoir magique." },
-]).onConflictDoNothing();
-const classes = Object.fromEntries((await db.select().from(classe)).map((c) => [c.nom, c.id]));
-
-// Objets
-const objets = Object.fromEntries((await db.insert(objet).values([
-    { nom: "Épée longue", type: "arme", description: "Lame polyvalente, maniée à une ou deux mains." },
-    { nom: "Dague", type: "arme", description: "Petite lame légère, facile à dissimuler." },
-    { nom: "Arc court", type: "arme", description: "Arc maniable, idéal pour les tirs rapides." },
-    { nom: "Bâton d’arcaniste", type: "arme", description: "Bâton noueux qui aide à canaliser la magie." },
-    { nom: "Bouclier", type: "armure", description: "Protège le bras qui le porte et augmente la défense." },
-    { nom: "Cotte de mailles", type: "armure", description: "Armure lourde faite d’anneaux de métal entrelacés." },
-    { nom: "Potion de soin", type: "consommable", description: "Rend quelques points de vie à celui qui la boit." },
-    { nom: "Grimoire", type: "équipement", description: "Livre où le magicien consigne ses sorts." },
-    { nom: "Corde de chanvre", type: "équipement", description: "Une quinzaine de mètres de corde solide." },
-    { nom: "Torche", type: "équipement", description: "Éclaire les donjons pendant environ une heure." },
-]).returning()).map((o) => [o.nom, o.id]));
-
-// Sorts
-const sorts = Object.fromEntries((await db.insert(sort).values([
-    { nom: "Trait de feu", niveau: 0, classeId: classes["Magicien"], description: "Projette une flamme sur une cible à distance." },
-    { nom: "Lumière", niveau: 0, classeId: classes["Clerc"], description: "Fait briller un objet d’une lueur vive." },
-    { nom: "Projectile magique", niveau: 1, classeId: classes["Magicien"], description: "Des fléchettes de force touchent automatiquement leurs cibles." },
-    { nom: "Bouclier", niveau: 1, classeId: classes["Magicien"], description: "Une barrière invisible vous protège un court instant." },
-    { nom: "Sommeil", niveau: 1, classeId: classes["Magicien"], description: "Plonge dans le sommeil les créatures les plus faibles." },
-    { nom: "Soins", niveau: 1, classeId: classes["Clerc"], description: "Rend des points de vie à une créature touchée." },
-    { nom: "Marque du chasseur", niveau: 1, classeId: classes["Rôdeur"], description: "Désigne une proie que vous blessez plus facilement." },
-    { nom: "Boule de feu", niveau: 3, classeId: classes["Magicien"], description: "Une explosion de flammes ravage une large zone." },
-]).returning()).map((s) => [s.nom, s.id]));
-
-// Les 2 personnages préfaits
-const [thorin, elara] = await db.insert(personnage).values([
-    { nom: "Frappe-Pierre", prenom: "Thorin", race: "Nain", niveau: 5, pv: 52, ca: 18, favori: true,
-      classeId: classes["Guerrier"], utilisateurId: demo.id },
-    { nom: "Lune-d’Argent", prenom: "Elara", race: "Elfe", niveau: 3, pv: 18, ca: 12, favori: false,
-      classeId: classes["Magicien"], utilisateurId: demo.id },
-]).returning();
-
-await db.insert(personnageObjet).values([
-    { personnageId: thorin.id, objetId: objets["Épée longue"], quantite: 1 },
-    { personnageId: thorin.id, objetId: objets["Bouclier"], quantite: 1 },
-    { personnageId: thorin.id, objetId: objets["Cotte de mailles"], quantite: 1 },
-    { personnageId: thorin.id, objetId: objets["Potion de soin"], quantite: 2 },
-    { personnageId: elara.id, objetId: objets["Bâton d’arcaniste"], quantite: 1 },
-    { personnageId: elara.id, objetId: objets["Grimoire"], quantite: 1 },
-    { personnageId: elara.id, objetId: objets["Dague"], quantite: 1 },
-    { personnageId: elara.id, objetId: objets["Potion de soin"], quantite: 1 },
-]);
-
-await db.insert(personnageSort).values([
-    { personnageId: elara.id, sortId: sorts["Trait de feu"] },
-    { personnageId: elara.id, sortId: sorts["Projectile magique"] },
-    { personnageId: elara.id, sortId: sorts["Bouclier"] },
-    { personnageId: elara.id, sortId: sorts["Sommeil"] },
-]);
-
-console.log("Seed terminé : 2 personnages (Thorin, Elara), classes, objets et sorts créés.");
-process.exit(0);
