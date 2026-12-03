@@ -1,0 +1,11 @@
+<section class="latest" id="mes-personnages">
+    <h1>Mes personnages</h1>
+    <p class="actions"><a class="btn" href="/personnages/nouveau">Créer un personnage</a></p>
+    <div class="cards">
+        {{#each personnages}}
+            {{> persoCard }}
+        {{else}}
+            <p class="vide">Aucun personnage pour le moment. Créez le premier !</p>
+        {{/each}}
+    </div>
+</section>
