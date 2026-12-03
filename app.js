@@ -6,6 +6,8 @@ import { seed } from './src/db/seed.js';
 import { personnages } from './src/db/schema.js';
 import { eq } from 'drizzle-orm';
 import personnagesRouter from './src/routes/personnages.js';
+import sortsRouter from './src/routes/sorts.js';
+import objetsRouter from './src/routes/objets.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,6 +45,8 @@ app.get('/', (req, res) => {
 });
 
 app.use('/personnages', personnagesRouter);
+app.use('/sorts', sortsRouter);
+app.use('/objets', objetsRouter);
 
 // 404
 app.use((req, res) => {
