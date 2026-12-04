@@ -52,6 +52,8 @@
       color: #fff;
     }
     .btn-danger:hover { background: #990000; }
+    td a.lien { color: #ffaa00; text-decoration: none; font-weight: bold; }
+    td a.lien:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -80,7 +82,7 @@
         <tbody>
           <% objets.forEach(objet => { %>
             <tr>
-              <td><%= objet.nom %></td>
+              <td><a href="/objets/<%= objet.id %>" class="lien"><%= objet.nom %></a></td>
               <td><%= objet.type %></td>
               <td><%= objet.description %></td>
               <td><%= proprietaires[objet.id] ? proprietaires[objet.id].join(', ') : '—' %></td>

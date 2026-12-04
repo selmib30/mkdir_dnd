@@ -40,22 +40,20 @@
     .sort-card { background: #333; padding: 1rem; border-radius: 5px; border-left: 3px solid #ffaa00; }
     .sort-card h4 { color: #ffaa00; margin-bottom: 0.5rem; }
     .sort-card p { color: #ccc; font-size: 0.9rem; }
-    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
-    .detail-card { background: #333; padding: 1rem; border-radius: 5px; }
-    .detail-card h3 { color: #ffaa00; font-size: 1rem; margin-bottom: 0.5rem; }
-    .detail-card p { color: #ddd; white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
   <nav>
     <a href="/">🏠 Accueil</a>
     <a href="/personnages">📜 Personnages</a>
+    <a href="/sorts">⚡ Sorts</a>
+    <a href="/objets">🎒 Objets</a>
   </nav>
 
   <div class="container">
     <div class="header">
       <h1><%= personnage.favori ? '❤️' : '🤍' %> <%= personnage.prenom %> <%= personnage.nom %></h1>
-      
+
       <div class="stats">
         <div class="stat">
           <div class="stat-label">Niveau</div>
@@ -87,63 +85,6 @@
       </div>
     </div>
 
-    <%
-      const ficheGroups = [
-        { title: 'Identité et origines', fields: [
-          ['Historique / origine', fiche.historique], ['Alignement', fiche.alignement], ['Âge', fiche.age]
-        ] },
-        { title: 'Caractéristiques et compétences', fields: [
-          ['Force (FOR)', fiche.force], ['Dextérité (DEX)', fiche.dexterite],
-          ['Constitution (CON)', fiche.constitution], ['Intelligence (INT)', fiche.intelligence],
-          ['Sagesse (SAG)', fiche.sagesse], ['Charisme (CHA)', fiche.charisme],
-          ['Jets de sauvegarde maîtrisés', fiche.jetsSauvegarde], ['Compétences maîtrisées', fiche.competences]
-        ] },
-        { title: 'Combat et survie', fields: [
-          ['Initiative', fiche.initiative], ['Vitesse', fiche.vitesse],
-          ['PV temporaires', fiche.pvTemporaires], ['Dés de vie', fiche.desVie],
-          ['Jets contre la mort réussis', fiche.mortsSucces], ['Jets contre la mort échoués', fiche.mortsEchecs],
-          ['Perception passive', fiche.perceptionPassive]
-        ] },
-        { title: 'Capacités, maîtrises et équipement', fields: [
-          ['Capacités et traits', fiche.capacites], ['Maîtrises d’armures', fiche.maitrisesArmures],
-          ['Maîtrises d’armes', fiche.maitrisesArmes], ['Outils maîtrisés', fiche.outils],
-          ['Langues', fiche.langues], ['Pièces d’or', fiche.piecesOr], ['Équipement', fiche.equipement]
-        ] },
-        { title: 'Personnalité et apparence', fields: [
-          ['Traits de personnalité', fiche.traitsPersonnalite], ['Idéaux', fiche.ideaux],
-          ['Liens', fiche.liens], ['Défauts', fiche.defauts], ['Taille', fiche.taille],
-          ['Poids', fiche.poids], ['Yeux', fiche.yeux], ['Peau', fiche.peau],
-          ['Cheveux', fiche.cheveux], ['Apparence', fiche.apparence], ['Histoire', fiche.histoire]
-        ] },
-        { title: 'Magie', fields: [
-          ['Caractéristique d’incantation', fiche.caracteristiqueMagie],
-          ['DD des sorts', fiche.ddSorts], ['Bonus d’attaque des sorts', fiche.attaqueSorts],
-          ['Tours de magie', fiche.toursMagie], ['Sorts connus ou préparés', fiche.sortsConnus],
-          ['Emplacements de sorts', fiche.emplacementsSorts]
-        ] },
-      ];
-    %>
-    <% ficheGroups.forEach(group => {
-      const fields = group.fields.filter(([, value]) => value !== undefined && value !== null && value !== '' && value !== false);
-      if (group.title !== 'Magie' || fiche.lanceurSorts) {
-    %>
-      <div class="section">
-        <h2><%= group.title %></h2>
-        <% if (fields.length > 0) { %>
-          <div class="detail-grid">
-            <% fields.forEach(([label, value]) => { %>
-              <div class="detail-card">
-                <h3><%= label %></h3>
-                <p><%= value === true ? 'Oui' : value %></p>
-              </div>
-            <% }); %>
-          </div>
-        <% } else { %>
-          <p>Aucune information renseignée.</p>
-        <% } %>
-      </div>
-    <% } }); %>
-
     <div class="section">
       <h2>⚡ Sorts</h2>
       <% if (sorts && sorts.length > 0) { %>
@@ -157,12 +98,25 @@
           <% }); %>
         </div>
       <% } else { %>
-        <p>Aucun sort disponible.</p>
+        <p>Aucun sort.</p>
       <% } %>
     </div>
 
-    <div style="text-align: center; margin-top: 2rem;">
-      <a href="/personnages" class="btn">← Retour à la Liste</a>
+    <div class="section">
+      <h2>🎒 Objets</h2>
+      <% if (objets && objets.length > 0) { %>
+        <div class="sorts-list">
+          <% objets.forEach(objet => { %>
+            <div class="sort-card">
+              <h4><%= objet.nom %></h4>
+              <p><strong>Type:</strong> <%= objet.type %></p>
+              <p><%= objet.description %></p>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <p>Aucun objet.</p>
+      <% } %>
     </div>
   </div>
 </body>

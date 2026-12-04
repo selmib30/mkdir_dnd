@@ -36,6 +36,28 @@
       border-color: #ffaa00;
       background: #3a3a3a;
     }
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #333;
+      padding: 0.5rem 0.8rem;
+      border-radius: 4px;
+    }
+    .choice input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
+    .choice label {
+      margin: 0;
+      color: #fff;
+      font-weight: normal;
+    }
     .btn {
       background: #ffaa00;
       color: #000;
@@ -89,9 +111,19 @@
         <label for="description">Description</label>
         <textarea id="description" name="description" rows="4"><%= objet ? objet.description : '' %></textarea>
       </div>
-
+      <div class="form-group">
+        <label>Personnages qui portent cet objet</label>
+        <div class="choices">
+          <% personnages.forEach(perso => { %>
+            <div class="choice">
+              <input type="checkbox" id="perso-<%= perso.id %>" name="personnages" value="<%= perso.id %>" <%= personnagesChoisis.includes(perso.id) ? 'checked' : '' %>>
+              <label for="perso-<%= perso.id %>"><%= perso.prenom %> <%= perso.nom %></label>
+            </div>
+          <% }); %>
+        </div>
+      </div>
       <button type="submit" class="btn"><%= objet ? '✅ Mettre à Jour' : '✅ Créer' %></button>
-      <a href="/objets" class="btn btn-secondary">❌ Annuler</a>
+      <a href="<%= objet ? '/objets/' + objet.id : '/objets' %>" class="btn btn-secondary">❌ Annuler</a>
     </form>
   </div>
 </body>

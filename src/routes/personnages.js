@@ -1,14 +1,51 @@
 import express from 'express';
 import { db } from '../db/index.js';
-import { personnages, classes, sorts, personnageSorts } from '../db/schema.js';
-import { eq, and } from 'drizzle-orm';
+import { personnages, classes, sorts, objets, personnageSorts, personnageObjets } from '../db/schema.js';
+import { eq } from 'drizzle-orm';
 
 const router = express.Router();
 
-// GET - Liste tous les personnages
+// Transforme une valeur de formulaire (absente, texte seul ou tableau) en tableau d'identifiants
+const versIds = (valeur) => [].concat(valeur || [])
+  .map((id) => parseInt(id))
+  .filter((id) => !Number.isNaN(id));
+
+// Remplace les sorts et les objets d'un personnage par ceux cochés dans le formulaire
+function enregistrerLiens(personnageId, sortIds, objetIds) {
+  db.delete(personnageSorts)
+    .where(eq(personnageSorts.personnageId, personnageId))
+    .run();
+  db.delete(personnageObjets)
+    .where(eq(personnageObjets.personnageId, personnageId))
+    .run();
+
+  if (sortIds.length > 0) {
+    db.insert(personnageSorts)
+      .values(sortIds.map((sortId) => ({ personnageId, sortId })))
+      .run();
+  }
+  if (objetIds.length > 0) {
+    db.insert(personnageObjets)
+      .values(objetIds.map((objetId) => ({ personnageId, objetId })))
+      .run();
+  }
+}
+
+// Listes de choix pour les formulaires (triées)
+function choixFormulaire() {
+  return {
+    classes: db.select().from(classes).orderBy(classes.nom).all(),
+    sorts: db.select().from(sorts).orderBy(sorts.niveau, sorts.nom).all(),
+    objets: db.select().from(objets).orderBy(objets.type, objets.nom).all(),
+  };
+}
+
+// GET - Liste tous les personnages (triés par nom)
 router.get('/', (req, res) => {
   try {
-    const tousPersonnages = db.select().from(personnages).all();
+    const tousPersonnages = db.select().from(personnages)
+      .orderBy(personnages.nom, personnages.prenom)
+      .all();
     res.render('personnages/index', { personnages: tousPersonnages });
   } catch (error) {
     console.error(error);
@@ -19,8 +56,12 @@ router.get('/', (req, res) => {
 // GET - Formulaire de création
 router.get('/new', (req, res) => {
   try {
-    const tousClasses = db.select().from(classes).all();
-    res.render('personnages/new', { classes: tousClasses });
+    res.render('personnages/form', {
+      personnage: null,
+      ...choixFormulaire(),
+      sortsChoisis: [],
+      objetsChoisis: [],
+    });
   } catch (error) {
     console.error(error);
     res.status(500).send('Erreur serveur');
@@ -29,53 +70,36 @@ router.get('/new', (req, res) => {
 
 // POST - Créer un nouveau personnage
 router.post('/', (req, res) => {
-  const { nom, prenom, race, classeId, niveau, pv, ca } = req.body;
-  
-  try {
-    const ficheInput = req.body.fiche || {};
-    const ficheFields = [
-      'historique', 'alignement', 'age', 'force', 'dexterite', 'constitution',
-      'intelligence', 'sagesse', 'charisme', 'jetsSauvegarde', 'competences',
-      'initiative', 'vitesse', 'pvTemporaires', 'desVie', 'mortsSucces',
-      'mortsEchecs', 'perceptionPassive', 'capacites', 'maitrisesArmures',
-      'maitrisesArmes', 'outils', 'langues', 'equipement', 'piecesOr',
-      'traitsPersonnalite', 'ideaux', 'liens', 'defauts', 'taille', 'poids',
-      'yeux', 'peau', 'cheveux', 'apparence', 'histoire', 'caracteristiqueMagie',
-      'ddSorts', 'attaqueSorts', 'toursMagie', 'sortsConnus', 'emplacementsSorts',
-    ];
-    const fiche = Object.fromEntries(ficheFields.map((field) => [
-      field,
-      typeof ficheInput[field] === 'string' ? ficheInput[field].trim() : '',
-    ]));
-    fiche.lanceurSorts = ficheInput.lanceurSorts === '1';
+  const { nom, prenom, race, classeId, niveau, pv, ca, favori } = req.body;
 
-    db.insert(personnages).values({
+  try {
+    const cree = db.insert(personnages).values({
       nom,
       prenom,
       race,
-      fiche: JSON.stringify(fiche),
       classeId: parseInt(classeId),
       niveau: parseInt(niveau) || 1,
       pv: parseInt(pv) || 10,
       ca: parseInt(ca) || 10,
-      favori: 0,
-      utilisateurId: 1, // TODO: utiliser l'utilisateur connecté
-    }).run();
+      favori: favori ? 1 : 0,
+    }).returning().get();
 
-    res.redirect('/personnages');
+    enregistrerLiens(cree.id, versIds(req.body.sorts), versIds(req.body.objets));
+
+    res.redirect(`/personnages/${cree.id}`);
   } catch (error) {
     console.error(error);
     res.status(500).send('Erreur lors de la création');
   }
 });
 
-// GET - Détail d'un personnage
+// GET - Détail d'un personnage (avec sa classe, ses sorts et ses objets)
 router.get('/:id', (req, res) => {
   try {
     const perso = db.select().from(personnages)
       .where(eq(personnages.id, parseInt(req.params.id)))
       .get();
-    
+
     if (!perso) {
       return res.status(404).send('Personnage non trouvé');
     }
@@ -85,21 +109,32 @@ router.get('/:id', (req, res) => {
       .get();
 
     const sortsPerso = db.select({
-      sortId: personnageSorts.sortId,
+      id: sorts.id,
       nom: sorts.nom,
       niveau: sorts.niveau,
       description: sorts.description,
     }).from(personnageSorts)
       .innerJoin(sorts, eq(personnageSorts.sortId, sorts.id))
       .where(eq(personnageSorts.personnageId, perso.id))
+      .orderBy(sorts.niveau, sorts.nom)
       .all();
 
-    const fiche = JSON.parse(perso.fiche || '{}');
-    res.render('personnages/show', { 
-      personnage: perso, 
+    const objetsPerso = db.select({
+      id: objets.id,
+      nom: objets.nom,
+      type: objets.type,
+      description: objets.description,
+    }).from(personnageObjets)
+      .innerJoin(objets, eq(personnageObjets.objetId, objets.id))
+      .where(eq(personnageObjets.personnageId, perso.id))
+      .orderBy(objets.type, objets.nom)
+      .all();
+
+    res.render('personnages/show', {
+      personnage: perso,
       classe,
       sorts: sortsPerso,
-      fiche,
+      objets: objetsPerso,
     });
   } catch (error) {
     console.error(error);
@@ -114,22 +149,36 @@ router.get('/:id/edit', (req, res) => {
       .where(eq(personnages.id, parseInt(req.params.id)))
       .get();
 
-    const tousClasses = db.select().from(classes).all();
-
     if (!perso) {
       return res.status(404).send('Personnage non trouvé');
     }
 
-    res.render('personnages/edit', { personnage: perso, classes: tousClasses });
+    const sortsChoisis = db.select().from(personnageSorts)
+      .where(eq(personnageSorts.personnageId, perso.id))
+      .all()
+      .map((ligne) => ligne.sortId);
+
+    const objetsChoisis = db.select().from(personnageObjets)
+      .where(eq(personnageObjets.personnageId, perso.id))
+      .all()
+      .map((ligne) => ligne.objetId);
+
+    res.render('personnages/form', {
+      personnage: perso,
+      ...choixFormulaire(),
+      sortsChoisis,
+      objetsChoisis,
+    });
   } catch (error) {
     console.error(error);
     res.status(500).send('Erreur serveur');
   }
 });
 
-// PUT - Mettre à jour un personnage
+// POST - Mettre à jour un personnage (champs, sorts et objets)
 router.post('/:id', (req, res) => {
   const { nom, prenom, race, classeId, niveau, pv, ca, favori } = req.body;
+  const id = parseInt(req.params.id);
 
   try {
     db.update(personnages)
@@ -138,30 +187,32 @@ router.post('/:id', (req, res) => {
         prenom,
         race,
         classeId: parseInt(classeId),
-        niveau: parseInt(niveau),
-        pv: parseInt(pv),
-        ca: parseInt(ca),
+        niveau: parseInt(niveau) || 1,
+        pv: parseInt(pv) || 10,
+        ca: parseInt(ca) || 10,
         favori: favori ? 1 : 0,
       })
-      .where(eq(personnages.id, parseInt(req.params.id)))
+      .where(eq(personnages.id, id))
       .run();
 
-    res.redirect(`/personnages/${req.params.id}`);
+    enregistrerLiens(id, versIds(req.body.sorts), versIds(req.body.objets));
+
+    res.redirect(`/personnages/${id}`);
   } catch (error) {
     console.error(error);
     res.status(500).send('Erreur lors de la mise à jour');
   }
 });
 
-// DELETE - Supprimer un personnage
+// POST - Supprimer un personnage (et ses liens avec les sorts et les objets)
 router.post('/:id/delete', (req, res) => {
+  const id = parseInt(req.params.id);
+
   try {
-    db.delete(personnageSorts)
-      .where(eq(personnageSorts.personnageId, parseInt(req.params.id)))
-      .run();
+    enregistrerLiens(id, [], []);
 
     db.delete(personnages)
-      .where(eq(personnages.id, parseInt(req.params.id)))
+      .where(eq(personnages.id, id))
       .run();
 
     res.redirect('/personnages');

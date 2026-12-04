@@ -52,6 +52,8 @@
       color: #fff;
     }
     .btn-danger:hover { background: #990000; }
+    td a.lien { color: #ffaa00; text-decoration: none; font-weight: bold; }
+    td a.lien:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -80,7 +82,7 @@
         <tbody>
           <% sorts.forEach(sort => { %>
             <tr>
-              <td><%= sort.nom %></td>
+              <td><a href="/sorts/<%= sort.id %>" class="lien"><%= sort.nom %></a></td>
               <td><%= sort.niveau %></td>
               <td><%= sort.classe %></td>
               <td><%= sort.description %></td>

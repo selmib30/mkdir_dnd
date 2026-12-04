@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= sort.nom %></title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #1a1a1a; color: #fff; }
+    nav { background: #000; padding: 1rem; }
+    nav a { color: #fff; text-decoration: none; margin-right: 2rem; font-weight: bold; }
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem; }
+    h1 { color: #ffaa00; margin-bottom: 1rem; }
+    .header { background: #222; padding: 2rem; border-radius: 8px; border-left: 5px solid #ffaa00; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .stat { background: #333; padding: 1rem; border-radius: 5px; text-align: center; }
+    .stat-label { color: #999; font-size: 0.9rem; }
+    .stat-value { color: #ffaa00; font-size: 1.5rem; font-weight: bold; }
+    .section { background: #222; padding: 1.5rem; border-radius: 8px; margin-top: 2rem; }
+    .section h2 { color: #ffaa00; margin-bottom: 1rem; border-bottom: 2px solid #ffaa00; padding-bottom: 0.5rem; }
+    .btn {
+      display: inline-block;
+      background: #ffaa00;
+      color: #000;
+      padding: 0.8rem 1.5rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+    }
+    .btn:hover { background: #ff8800; }
+    .btn-danger {
+      background: #cc0000;
+      color: #fff;
+      margin-top: 1rem;
+    }
+    .btn-danger:hover { background: #990000; }
+    .sorts-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .sort-card { background: #333; padding: 1rem; border-radius: 5px; border-left: 3px solid #ffaa00; }
+    .sort-card h4 { color: #ffaa00; margin-bottom: 0.5rem; }
+    .sort-card h4 a { color: #ffaa00; text-decoration: none; }
+    .sort-card h4 a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">🏠 Accueil</a>
+    <a href="/personnages">📜 Personnages</a>
+    <a href="/sorts">⚡ Sorts</a>
+    <a href="/objets">🎒 Objets</a>
+  </nav>
+
+  <div class="container">
+    <div class="header">
+      <h1>⚡ <%= sort.nom %></h1>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Niveau</div>
+          <div class="stat-value"><%= sort.niveau %></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Classe</div>
+          <div class="stat-value" style="font-size: 1rem;"><%= classe.nom %></div>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.5rem;">
+        <a href="/sorts/<%= sort.id %>/edit" class="btn">✏️ Éditer</a>
+        <form method="POST" action="/sorts/<%= sort.id %>/delete" style="display: inline;">
+          <button type="submit" class="btn btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce sort?')">🗑️ Supprimer</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>📖 Description</h2>
+      <p><%= sort.description || 'Aucune description.' %></p>
+    </div>
+
+    <div class="section">
+      <h2>📜 Personnages qui ont ce sort</h2>
+      <% if (personnages && personnages.length > 0) { %>
+        <div class="sorts-list">
+          <% personnages.forEach(perso => { %>
+            <div class="sort-card">
+              <h4><a href="/personnages/<%= perso.id %>"><%= perso.prenom %> <%= perso.nom %></a></h4>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <p>Aucun personnage n'a ce sort.</p>
+      <% } %>
+    </div>
+  </div>
+</body>
+</html>

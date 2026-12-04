@@ -1,17 +1,11 @@
 import { db } from './index.js';
-import { utilisateurs, classes, personnages, sorts, personnageSorts, objets, personnageObjets } from './schema.js';
+import { classes, personnages, sorts, personnageSorts, objets, personnageObjets } from './schema.js';
 // Fonction synchrone (better-sqlite3) : pas de "async", sinon une erreur ne serait pas interceptée.
 export function seed() {
   // Garde : si les classes existent déjà, on ne fait rien (pas de doublons, pas de crash).
   if (db.select().from(classes).all().length > 0) return;
 
   console.log('🌱 Seeding database...');
-
-  const [user] = db.insert(utilisateurs).values({
-    nom: 'Player One',
-    email: 'player@dnd.com',
-    motDePasse: 'password123',
-  }).returning().all();
 
   const [guerrier, magicien, voleur, clerc, rodeur] = db.insert(classes).values([
     { nom: 'Guerrier', sousClasse: 'Champion', description: 'Maître du combat et des armes' },
@@ -50,11 +44,11 @@ export function seed() {
   ]).returning().all();
 
   const [aragorn, elara, aldric, kaelen, mira] = db.insert(personnages).values([
-    { nom: 'Aragorn', prenom: 'Le Ranger', niveau: 1, pv: 12, ca: 16, favori: 1, race: 'Humain', classeId: guerrier.id, utilisateurId: user.id },
-    { nom: 'Elara', prenom: 'Vent-Sylvestre', niveau: 1, pv: 7, ca: 12, favori: 1, race: 'Elfe', classeId: magicien.id, utilisateurId: user.id },
-    { nom: 'Aldric', prenom: 'Lumière', niveau: 1, pv: 10, ca: 16, favori: 0, race: 'Humain', classeId: clerc.id, utilisateurId: user.id },
-    { nom: 'Kaelen', prenom: 'Ombre-Vive', niveau: 1, pv: 11, ca: 14, favori: 0, race: 'Demi-elfe', classeId: rodeur.id, utilisateurId: user.id },
-    { nom: 'Mira', prenom: 'Doigts-Agiles', niveau: 1, pv: 8, ca: 14, favori: 0, race: 'Halfelin', classeId: voleur.id, utilisateurId: user.id },
+    { nom: 'Aragorn', prenom: 'Le Ranger', niveau: 1, pv: 12, ca: 16, favori: 1, race: 'Humain', classeId: guerrier.id},
+    { nom: 'Elara', prenom: 'Vent-Sylvestre', niveau: 1, pv: 7, ca: 12, favori: 1, race: 'Elfe', classeId: magicien.id},
+    { nom: 'Aldric', prenom: 'Lumière', niveau: 1, pv: 10, ca: 16, favori: 0, race: 'Humain', classeId: clerc.id},
+    { nom: 'Kaelen', prenom: 'Ombre-Vive', niveau: 1, pv: 11, ca: 14, favori: 0, race: 'Demi-elfe', classeId: rodeur.id},
+    { nom: 'Mira', prenom: 'Doigts-Agiles', niveau: 1, pv: 8, ca: 14, favori: 0, race: 'Halfelin', classeId: voleur.id},
   ]).returning().all();
 
   db.insert(personnageSorts).values([

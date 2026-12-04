@@ -4,12 +4,6 @@ import * as schema from './schema.js';
 
 const sqlite = new Database('./dnd.db');
 sqlite.exec(`
-  CREATE TABLE IF NOT EXISTS utilisateurs (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
-    mot_de_passe TEXT NOT NULL
-  );
   CREATE TABLE IF NOT EXISTS classes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
@@ -25,9 +19,7 @@ sqlite.exec(`
     ca INTEGER NOT NULL DEFAULT 10,
     favori INTEGER NOT NULL DEFAULT 0,
     race TEXT NOT NULL,
-    fiche TEXT NOT NULL DEFAULT '{}',
-    classe_id INTEGER NOT NULL REFERENCES classes(id),
-    utilisateur_id INTEGER NOT NULL REFERENCES utilisateurs(id)
+    classe_id INTEGER NOT NULL REFERENCES classes(id)
   );
   CREATE TABLE IF NOT EXISTS sorts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -52,10 +44,6 @@ sqlite.exec(`
     objet_id INTEGER NOT NULL REFERENCES objets(id),
     PRIMARY KEY (personnage_id, objet_id)
   );
-`);
-
-if (!sqlite.pragma('table_info(personnages)').some((column) => column.name === 'fiche')) {
-  sqlite.exec("ALTER TABLE personnages ADD COLUMN fiche TEXT NOT NULL DEFAULT '{}'");
-}
+`); 
 
 export const db = drizzle(sqlite, { schema });
