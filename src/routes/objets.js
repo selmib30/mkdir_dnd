@@ -46,7 +46,7 @@ router.get('/', (req, res) => {
     const proprietaires = {};
     lignes.forEach((ligne) => {
       if (!proprietaires[ligne.objetId]) proprietaires[ligne.objetId] = [];
-      proprietaires[ligne.objetId].push(`${ligne.prenom} ${ligne.nom}`);
+        proprietaires[ligne.objetId].push({ id: ligne.personnageId, nom: `${ligne.prenom} ${ligne.nom}` });
     });
 
     res.render('objets/index', { objets: tousObjets, proprietaires });

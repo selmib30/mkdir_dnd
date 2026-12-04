@@ -36,7 +36,11 @@
               <td><a href="/objets/<%= objet.id %>" class="lien"><%= objet.nom %></a></td>
               <td><%= objet.type %></td>
               <td><%= objet.description %></td>
-              <td><%= proprietaires[objet.id] ? proprietaires[objet.id].join(', ') : '—' %></td>
+              <td>
+                <% if (proprietaires[objet.id]) { %>
+                  <% proprietaires[objet.id].forEach((perso, i) => { %><%= i > 0 ? ', ' : '' %><a href="/personnages/<%= perso.id %>" class="lien"><%= perso.nom %></a><% }); %>
+                <% } else { %>—<% } %>
+              </td>
               <td>
                 <a href="/objets/<%= objet.id %>/edit" class="btn">Éditer</a>
                 <form method="POST" action="/objets/<%= objet.id %>/delete" >

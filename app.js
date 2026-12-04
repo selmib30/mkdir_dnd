@@ -24,8 +24,9 @@ if (db.select().from(personnages).all().length === 0) seed();
 
 app.get('/', (req, res) => {
   try {
-    const favoris = db.select().from(personnages)
+      const favoris = db.select().from(personnages)
       .where(eq(personnages.favori, 1))
+      .orderBy(personnages.nom, personnages.prenom)
       .all();
     res.render('index', { personnages: favoris });
   } catch (error) {
