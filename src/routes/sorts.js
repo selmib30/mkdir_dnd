@@ -39,6 +39,7 @@ router.get('/', (req, res) => {
       nom: sorts.nom,
       niveau: sorts.niveau,
       description: sorts.description,
+      classeId: sorts.classeId,
       classe: classes.nom,
     }).from(sorts)
       .innerJoin(classes, eq(sorts.classeId, classes.id))

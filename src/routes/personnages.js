@@ -222,4 +222,30 @@ router.post('/:id/delete', (req, res) => {
   }
 });
 
+// POST - Mettre en avant / retirer des favoris
+router.post('/:id/favori', (req, res) => {
+  const id = parseInt(req.params.id);
+
+  try {
+    const perso = db.select().from(personnages)
+      .where(eq(personnages.id, id))
+      .get();
+
+    if (!perso) {
+      return res.status(404).send('Personnage non trouvé');
+    }
+
+    db.update(personnages)
+      .set({ favori: perso.favori ? 0 : 1 })
+      .where(eq(personnages.id, id))
+      .run();
+
+    // On revient sur la page d'où vient le clic
+    res.redirect(req.get('Referer') || '/personnages');
+  } catch (error) {
+    console.error(error);
+    res.status(500).send('Erreur lors de la mise à jour du favori');
+  }
+});
+
 export default router;

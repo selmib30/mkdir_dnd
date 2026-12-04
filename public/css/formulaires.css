@@ -1,0 +1,99 @@
+
+/* ==============================
+   FORMULAIRES
+============================== */
+
+.form-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.form-container form {
+    background: var(--night-soft);
+    padding: 2rem;
+    border-radius: 8px;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-container label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+    color: var(--gold);
+}
+
+.form-container input:not([type="checkbox"]),
+.form-container select,
+.form-container textarea {
+    width: 100%;
+    padding: 0.8rem;
+    background: #353b68;
+    border: 1px solid #555;
+    border-radius: 4px;
+    color: white;
+    font-size: 1rem;
+    font-family: var(--font-text);
+}
+
+.form-container input:focus,
+.form-container select:focus,
+.form-container textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.checkbox-group input {
+    width: auto;
+}
+
+.choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.choice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #353b68;
+    padding: 0.5rem 0.8rem;
+    border-radius: 4px;
+}
+
+.choice input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+}
+
+.choice label {
+    margin: 0;
+    color: white;
+    font-weight: normal;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+}
+
+@media (max-width: 500px) {
+    .choices {
+        grid-template-columns: 1fr;
+    }
+
+    .form-container form {
+        padding: 1rem;
+    }
+}

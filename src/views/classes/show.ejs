@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= classe.nom %></title>
+<link rel="stylesheet" href="/css/global.css">
+<link rel="stylesheet" href="/css/details.css">
+</head>
+<body>
+  <nav class="site-nav">
+    <a href="/">🏠 Accueil</a>
+    <a href="/personnages">📜 Personnages</a>
+    <a href="/sorts">⚡ Sorts</a>
+    <a href="/objets">🎒 Objets</a>
+  </nav>
+<div class="container"></div>
+  <div class="header">
+  <h1>🛡️ <%= classe.nom %></h1>
+  <p><strong>Sous-classe :</strong> <%= classe.sousClasse || '—' %></p>
+  <p><%= classe.description || 'Aucune description.' %></p>
+</div>
+
+<div class="section">
+  <h2>📜 Personnages de cette classe</h2>
+  <% if (personnages.length > 0) { %>
+    <div class="sorts-list">
+      <% personnages.forEach(perso => { %>
+        <div class="sort-card">
+          <h4><a href="/personnages/<%= perso.id %>"><%= perso.prenom %> <%= perso.nom %></a></h4>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <p>Aucun personnage dans cette classe.</p>
+  <% } %>
+</div>
+
+<div class="section">
+  <h2>⚡ Sorts de cette classe</h2>
+  <% if (sorts.length > 0) { %>
+    <div class="sorts-list">
+      <% sorts.forEach(sort => { %>
+        <div class="sort-card">
+          <h4><a href="/sorts/<%= sort.id %>"><%= sort.nom %></a></h4>
+          <p><strong>Niveau :</strong> <%= sort.niveau %></p>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <p>Aucun sort dans cette classe.</p>
+  <% } %>
+</div>
+</div>
+</body>
+</html>

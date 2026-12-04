@@ -8,6 +8,7 @@ import { eq } from 'drizzle-orm';
 import personnagesRouter from './src/routes/personnages.js';
 import sortsRouter from './src/routes/sorts.js';
 import objetsRouter from './src/routes/objets.js';
+import classesRouter from './src/routes/classes.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -17,6 +18,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(root, 'public')));
 app.set('view engine', 'ejs');
 app.set('views', path.join(root, 'src/views'));
+
 
 if (db.select().from(personnages).all().length === 0) seed();
 
@@ -35,6 +37,7 @@ app.get('/', (req, res) => {
 app.use('/personnages', personnagesRouter);
 app.use('/sorts', sortsRouter);
 app.use('/objets', objetsRouter);
+app.use('/classes', classesRouter);
 
 app.use((req, res) => res.status(404).send('Page non trouvée'));
 

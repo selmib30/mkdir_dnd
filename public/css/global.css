@@ -1,4 +1,7 @@
-/* Base commune à toutes les pages : variables, header, footer, boutons */
+
+/* ==============================
+   VARIABLES ET BASE
+============================== */
 
 :root {
     --night: #1d2140;
@@ -8,10 +11,10 @@
     --mist: #eceaf4;
     --white: #ffffff;
     --violet: #5b4bb7;
-    --text: #1d2140;
-    --text-soft: #5a5f80;
-    --font-title: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-    --font-text: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --text: #ffffff;
+    --text-soft: #c9cbe6;
+    --font-title: "Palatino Linotype", Georgia, serif;
+    --font-text: "Segoe UI", Arial, sans-serif;
 }
 
 *,
@@ -23,9 +26,17 @@
 body {
     margin: 0;
     font-family: var(--font-text);
+    background: var(--night);
     color: var(--text);
-    background: var(--white);
     line-height: 1.5;
+}
+
+h1, h2, h3, h4 {
+    font-family: var(--font-title);
+}
+
+a {
+    color: var(--gold);
 }
 
 a:focus-visible,
@@ -34,69 +45,98 @@ button:focus-visible {
     outline-offset: 3px;
 }
 
-.site-header {
+/* ==============================
+   NAVIGATION
+============================== */
+
+.site-nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 2rem;
-    padding: 0.9rem 1.5rem;
-    background: var(--night);
+    gap: 1rem 2rem;
+    padding: 1rem 1.5rem;
+    background: #11152e;
     border-bottom: 3px solid var(--gold);
 }
 
-.site-header .marque {
-    font-family: var(--font-title);
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--gold);
-    text-decoration: none;
-}
-
-.site-header nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-}
-
-.site-header nav a {
+.site-nav a {
     color: var(--white);
     text-decoration: none;
+    font-weight: bold;
 }
 
-.site-header nav a:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--gold);
-    text-underline-offset: 4px;
+.site-nav a:hover {
+    color: var(--gold);
 }
 
-.site-header a:focus-visible {
-    outline-color: var(--white);
+/* ==============================
+   CONTENEURS
+============================== */
+
+.container {
+    width: min(1200px, 100%);
+    margin: 0 auto;
+    padding: 2rem;
 }
 
-.site-footer {
-    padding: 1.5rem;
-    background: var(--night);
-    color: #c9cbe6;
-    text-align: center;
-    font-size: 0.9rem;
+h1 {
+    color: var(--gold);
+    margin-bottom: 1.5rem;
 }
 
-.site-footer p {
-    margin: 0;
-}
+/* ==============================
+   BOUTONS
+============================== */
 
-.btn {
+.btn,
+.btn-new,
+button.btn {
     display: inline-block;
-    padding: 0.8rem 1.6rem;
-    border-radius: 0.4rem;
+    padding: 0.8rem 1.5rem;
+    border: none;
+    border-radius: 5px;
     background: var(--gold);
     color: var(--night);
-    font-weight: 600;
+    font-weight: bold;
     text-decoration: none;
-    transition: background 0.15s ease;
+    cursor: pointer;
 }
 
-.btn:hover {
+.btn:hover,
+.btn-new:hover,
+button.btn:hover {
     background: var(--gold-dark);
+}
+
+.btn-danger {
+    background: #b52d36;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #8f2028;
+}
+
+.btn-secondary {
+    background: #555;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #666;
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+
+@media (max-width: 640px) {
+    .container {
+        padding: 1.25rem;
+    }
+
+    .site-nav {
+        gap: 0.8rem;
+        padding: 1rem;
+    }
 }

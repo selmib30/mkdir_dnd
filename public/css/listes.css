@@ -1,0 +1,74 @@
+
+/* ==============================
+   LISTES ET TABLEAUX
+============================== */
+
+.btn-new {
+    margin-bottom: 2rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--night-soft);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #454a70;
+}
+
+th {
+    background: #11152e;
+    color: var(--gold);
+}
+
+tr:hover {
+    background: #353b68;
+}
+
+td a.lien,
+a.lien {
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+td a.lien:hover,
+a.lien:hover {
+    text-decoration: underline;
+}
+
+/* Formulaires d'action dans les tableaux */
+
+table form {
+    display: inline;
+}
+
+table .btn {
+    padding: 0.5rem 1rem;
+    margin-right: 0.5rem;
+}
+
+/* Message lorsqu'une liste est vide */
+
+.empty-message {
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--text-soft);
+}
+
+/* Adaptation mobile */
+
+@media (max-width: 700px) {
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 650px;
+    }
+}

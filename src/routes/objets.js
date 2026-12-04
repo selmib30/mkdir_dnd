@@ -35,10 +35,12 @@ router.get('/', (req, res) => {
 
     const lignes = db.select({
       objetId: personnageObjets.objetId,
+      personnageId: personnages.id, 
       prenom: personnages.prenom,
       nom: personnages.nom,
     }).from(personnageObjets)
       .innerJoin(personnages, eq(personnageObjets.personnageId, personnages.id))
+      .orderBy(personnages.nom, personnages.prenom) 
       .all();
 
     const proprietaires = {};
