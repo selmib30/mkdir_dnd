@@ -40,7 +40,6 @@ Pour choisir un autre port, définir la variable d'environnement `PORT` avant `n
 - **Entités A et B** : A = `Personnage`, B = `Sort`. Un personnage peut posséder plusieurs sorts et un sort peut être associé à plusieurs personnages (N-N via `personnage_sorts`).
 - **Relations 1-N** : `Classe` → `Personnage` et `Classe` → `Sort`.
 - **Autre relation N-N** : `Personnage` ↔ `Objet` via `personnage_objets`.
-- Le projet ne contient pas d'entité `Utilisateur` ni de relation utilisateur-personnage, malgré leur présence dans `SUJET.md`.
 
 ### Contenu du seed
 
